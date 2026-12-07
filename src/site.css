@@ -279,3 +279,12 @@ header a.btn{color:#fff}body.home header a.btn{color:var(--dark)}header a.btn:ho
 @media(max-width:700px){.pagehead::after,.pagehead:has(.split)::after,.pagehead:has(.pkgs)::after{background:rgba(11,27,63,.78)!important}}
 .pagehead::after{background:linear-gradient(90deg,#0B1B3F 0,rgba(11,27,63,.92) 40%,rgba(11,27,63,.5) 100%)}
 .pagehead:has(.split)::after{background:rgba(11,27,63,.84)!important}
+.projlink{margin:1.4rem 0 0;font-weight:600}.projlink a{text-underline-offset:.2em}
+
+.svc{grid-template-columns:1fr 1.1fr 240px;align-items:start}
+.mini{margin:0}.mini img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px}.mini figcaption{font-size:.8rem;color:var(--mute);margin-top:.4rem}
+@media(max-width:1000px){.svc{grid-template-columns:1fr 1fr}.mini{grid-column:1/-1;max-width:360px}}
+@media(max-width:700px){.svc{grid-template-columns:1fr}}
+
+.mini.tall img{max-width:210px}
+@media(max-width:1000px){.mini.tall{max-width:210px}}
