@@ -8,9 +8,9 @@ export const CARE = { name: "Monthly care (optional)", summary: "Ongoing website
 export const CUSTOM = ["Online stores or booking systems", "Businesses with several locations", "Custom integrations or advanced features", "Large content migrations"];
 // example:true marks a concept layout. Real projects: { title, sector, summary, image:"/assets/x.webp", alt:"...", width, height }
 export const PROJECTS = [
-  { example: true, title: "Contractor website", summary: "Services, service areas and a prominent quote request." },
-  { example: true, title: "Restaurant website", summary: "Menu, hours, location and reservations or ordering links." },
-  { example: true, title: "Salon website", summary: "Services, pricing guide, gallery and online booking link." },
+  { demo: true, title: "Redwing Sales", summary: "A premium recruiting-site design with working email forms.", url: "https://d2dsite.vercel.app", image: "/assets/projects/redwing-sales.webp", alt: "Homepage of the Redwing Sales demo site with a bold headline and a crane illustration", width: 1200, height: 578 },
+  { demo: true, title: "The Corner Barber", summary: "A barber demo site with automated booking and scheduling that turns clicks into customers, plus an Instagram DM bot that replies to potential clients and routes them into the booking workflow.", url: "https://thecornerbarberdemo-ri3xcni3g-cascade-ventures.vercel.app", image: "/assets/projects/corner-barber.webp", alt: "Homepage of The Corner Barber demo site with a barber pole and razors logo and a Book an appointment button", width: 1200, height: 575 },
+  { demo: true, title: "Reviews and marketing showcase", summary: "Google review cards plus email and SMS marketing, Google rankings and SEO services.", image: "/assets/projects/reviews-showcase.webp", alt: "A tap-to-review sign on a wooden counter reading We would appreciate your Google review, with a five-star row, the Google logo and an NFC symbol", width: 1000, height: 1000, pos: "center 60%" },
 ];
 // Add only real, permitted reviews: { quote, name, business }
 export const REVIEWS = [];
