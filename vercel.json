@@ -1,6 +1,23 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/reviews",
+      "destination": "/why-cascade",
+      "permanent": true
+    },
+    {
+      "source": "/website-design",
+      "destination": "/services#websites",
+      "permanent": true
+    },
+    {
+      "source": "/seo-services",
+      "destination": "/services#online-visibility",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -28,6 +45,15 @@
         {
           "key": "X-Frame-Options",
           "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }
