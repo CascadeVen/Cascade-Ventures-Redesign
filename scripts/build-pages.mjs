@@ -1,12 +1,31 @@
 // Builds every page from content/*.html partials into the project root.
 // Usage: node scripts/build-pages.mjs   (then node scripts/update-csp.mjs)
 import fs from "fs";
-import { PACKAGES, CARE, CUSTOM, PROJECTS, REVIEWS } from "../content/data.mjs";
+import { PACKAGES, CARE_PLANS, ADDONS, SERVICE_AREA, CARE, CUSTOM, PROJECTS, REVIEWS, FOUNDER, RESPONSE_TIME, MONTHLY } from "../content/data.mjs";
 const BASE = "https://www.cascadeventures.ca", ORG = "Cascade Ventures";
 const OGALT = "Cascade Ventures logo: a mountain, lake and waterfall mark, with the tagline Get Found. Get Chosen. Grow.";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ul = (a, c = "chk") => `<ul class="${c}">${a.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
-const pkg = (p) => `<div class="pkg lift${p.wide ? " wide" : ""}"><h2 class="sm">${esc(p.name)}</h2><p>${esc(p.summary)}</p><p class="price">${p.price ? `<b>${esc(p.price)}</b>` : `<b class="tbc">Price to be confirmed</b>`}${p.unit ? `<span> ${esc(p.unit)}</span>` : ""}</p>${ul(p.includes)}${p.optional.length ? `<p class="opt">Optional</p>${ul(p.optional)}` : ""}<a class="btn${p.wide ? " ghost" : ""}" href="/contact?package=${encodeURIComponent(p.name)}">Request a quote</a></div>`;
+const tbc = (t) => `<span class="tbc">${t}</span>`;
+const money = (p, t = "Price to be confirmed") => (p.price ? `<b>${esc(p.price)}</b>${p.unit ? `<span> ${esc(p.unit)}</span>` : ""}` : `<b class="tbc">${t}</b>`);
+const tier = (p, unit) => `<div class="ptier"><h3>${esc(p.name)}</h3><p class="price"><b>${esc(p.price)}</b>${unit ? `<span> ${unit}</span>` : ""}</p>${p.pages ? `<p class="pg">${esc(p.pages)}</p>` : ""}<ul class="chk">${p.includes.map((i) => `<li>${esc(i)}</li>`).join("")}</ul><p class="dl"><b>${p.time ? "Delivery:" : "Support:"}</b> ${esc(p.time || p.response)}</p><a class="btn ghost" href="/contact?package=${encodeURIComponent(p.name)}">Request a quote<span class="vh"> for ${esc(p.name)}</span></a></div>`;
+const addonRows = () => `<ul class="prow">${ADDONS.map((a) => `<li><span>${esc(a.name)}</span><b>${esc(a.price)}</b></li>`).join("")}</ul>`;
+const mcLine = (v, t = "Confirmed in your quote") => (v ? esc(v) : `<span class="tbc">${t}</span>`);
+const mcItem = (s, addon) => `<article class="mci${addon ? " add" : ""}"><div class="mch"><h3>${esc(s.name)}</h3><span class="mcb">${addon ? "Add-on, priced separately" : "Included"}</span></div><h4>What you receive</h4>${Array.isArray(s.gets) ? ul(s.gets) : `<p>${esc(s.gets)}</p>`}<dl class="mcm"><div><dt>How often</dt><dd>${mcLine(s.frequency)}</dd></div><div><dt>Limits</dt><dd>${mcLine(s.limits)}</dd></div>${addon ? `<div><dt>Monthly price</dt><dd>${mcLine(s.price, "To be confirmed")}</dd></div>` : ""}</dl></article>`;
+const mcPrice = () => `<ul class="prow">${CARE_PLANS.map((p) => `<li><span>${esc(p.name)}</span><b>${esc(p.price)}<small> / month</small></b></li>`).join("")}</ul><p class="fine2">Prices are in Canadian dollars.</p>`;
+const mcBill = () => `<h3 class="csh">Billing</h3><p>${MONTHLY.billing ? esc(MONTHLY.billing) : "Billing details, such as when you are charged and how you pay, are confirmed in your written quote before you agree."}</p><h3 class="csh">Cancellation</h3><p>${MONTHLY.cancellation ? esc(MONTHLY.cancellation) : "Cancellation terms, including any notice period, are confirmed in writing before you agree. Monthly care is optional, so you are never required to take it with a project."}</p>`;
+const founder = () => FOUNDER ? `<section><div class="wrap split fnd"><div>${FOUNDER.photo ? `<img class="fph" src="${esc(FOUNDER.photo)}" alt="${esc(FOUNDER.photoAlt || FOUNDER.name)}" width="640" height="800" loading="lazy">` : ""}</div><div><h2>Meet ${esc(FOUNDER.name)}.</h2>${FOUNDER.role ? `<p class="mute">${esc(FOUNDER.role)}</p>` : ""}${FOUNDER.bio.map((x) => `<p>${esc(x)}</p>`).join("")}</div></div></section>` : "";
+const cs = (p) => {
+  const img = (m, c) => `<img src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy">`;
+  const flow = p.flow.every((f) => f.d)
+    ? `<ul class="csflow">${p.flow.map((f) => `<li><b>${esc(f.t)}</b><span>${esc(f.d)}</span></li>`).join("")}</ul>`
+    : `<ol class="csflow seq">${p.flow.map((f) => `<li><b>${esc(f.t)}</b></li>`).join("")}</ol>`;
+  return `<section class="cs${p.mobile ? " hasm" : ""}"><div class="wrap"><span class="badge">Concept demonstration · not a client project</span><h2>${esc(p.title)}</h2><p class="lead">${esc(p.tagline)}</p>
+<div class="csvis"><div class="frame csd"><div class="bar"><i></i><i></i><i></i></div>${img(p.desktop)}</div>${p.mobile ? `<div class="csm"><div class="phone">${img(p.mobile)}</div></div>` : ""}</div>
+<div class="csact">${p.url ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View the live demo<span class="vh"> of ${esc(p.title)} (opens in a new tab)</span> ↗</a>` : ""}<a class="btn ghost" href="/contact">Request a similar project</a></div>
+<h3 class="csh">${esc(p.flowTitle)}</h3>${flow}
+<div class="cscols"><div><h3 class="csh">Concept</h3><p>${esc(p.concept)}</p></div><div><h3 class="csh">What was built</h3>${ul(p.built)}</div><div><h3 class="csh">Features</h3>${ul(p.features)}</div></div></div></section>`;
+};
 const proj = (p) => `<article class="frame lift"><div class="bar"><i></i><i></i><i></i></div>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.alt || "")}" width="${p.width || 600}" height="${p.height || 400}" loading="lazy" style="width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:${p.pos || "center"};display:block">` : `<div class="body" aria-hidden="true" style="min-height:9rem"><b class="h"></b><b></b><b class="s"></b></div>`}<div class="cap">${p.example ? `<span class="badge">Example layout · not a client project</span>` : p.demo ? `<span class="badge">Concept demo · not a client project</span>` : ""}<h2 class="sm">${esc(p.title)}</h2><p>${esc(p.summary)}</p>${p.url ? `<p><a class="btn ghost" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View demo<span class="vh"> of ${esc(p.title)} (opens in a new tab)</span></a></p>` : ""}</div></article>`;
 const rev = (r) => `<figure class="rev lift"><blockquote>${esc(r.quote)}</blockquote><figcaption>${esc(r.name)}, ${esc(r.business)}</figcaption></figure>`;
 const real = PROJECTS.some((p) => !p.example && !p.demo);
@@ -15,28 +34,27 @@ const pjNote = real ? "" : hasDemo ? `<div class="note">These are concept demos 
 
 const P = (path, partial, title, desc, o = {}) => ({ path, partial, title, desc, ...o });
 const PAGES = [
-  P("/", "home", "Cascade Ventures | Web Design & Local SEO for Local Businesses", "Cascade Ventures builds professional websites and improves local search visibility for small businesses. Request a free visibility audit or a quote.", { home: true }),
-  P("/services", "services", "Web Design, Automation, SEO & Branding Services | Cascade Ventures", "Website design, forms and scheduling, CRM setup, DM automation, Google review cards, SEO, email and SMS marketing, and logo and branding for local businesses, with no ranking guarantees.", { crumbs: [["Services"]] }),
-  P("/website-design", "website-design", "Website Design for Local Businesses | Cascade Ventures", "Custom, mobile-first website design and development with clear quote and contact paths. See how Cascade Ventures builds websites for local businesses.", { crumbs: [["Services", "/services"], ["Website Design"]], service: ["Website design", "Website design and development for local businesses, including mobile-first design, redesign, conversion-focused layouts, performance optimization and optional maintenance."] }),
-  P("/seo-services", "seo-services", "Local SEO & Technical SEO Services | Cascade Ventures", "Local SEO, technical SEO and Google Business Profile support to help local businesses be found in relevant searches. No guaranteed rankings.", { crumbs: [["Services", "/services"], ["SEO Services"]], service: ["Local SEO", "Local SEO, technical SEO, on-page optimization and Google Business Profile support for local businesses."] }),
-  P("/pricing", "pricing", "Website & SEO Packages | Cascade Ventures", "Website design, local SEO and digital presence packages from Cascade Ventures. Request a written quote based on your needs.", { crumbs: [["Pricing"]] }),
+  P("/", "home", "Web Design & Local SEO, Southern Manitoba | Cascade Ventures", "Professional websites, enquiry and booking automation, and local SEO for small businesses in Southern Manitoba. Request a quote or a free visibility audit.", { home: true }),
+  P("/services", "services", "Web Design, Automation & SEO Services | Cascade Ventures", "Website design, forms and scheduling, CRM setup, DM automation, review cards, SEO, email and SMS for local businesses. No ranking guarantees.", { crumbs: [["Services"]] }),
+  P("/pricing", "pricing", "Website Pricing from $499 | Cascade Ventures", "Website packages from $499, optional monthly care from $39 a month and add-on services for Southern Manitoba small businesses. Prices in CAD.", { crumbs: [["Pricing"]] }),
+  P("/monthly-care", "monthly-care", "Optional Monthly Website Care from $39 | Cascade Ventures", "Four optional monthly plans from $39: hosting, updates, monitoring, small edits, support and local visibility work. No long-term contract.", { crumbs: [["Pricing", "/pricing"], ["Monthly care"]] }),
   P("/visibility-audit", "visibility-audit", "Free Online Visibility Audit | Cascade Ventures", "Request a free review of your website and local search presence. A person reviews your business and sends a plain-language summary.", { crumbs: [["Free Visibility Audit"]] }),
   P("/projects", "projects", "Projects & Concept Demonstrations | Cascade Ventures", "Project gallery for Cascade Ventures. Concept layouts are demonstrations, not client work. Real projects appear once clients approve them.", { crumbs: [["Projects"]] }),
-  P("/reviews", "reviews", "Client Reviews | Cascade Ventures", "Client reviews will be published here with permission. None have been added yet.", { crumbs: [["Reviews"]], noindex: true }),
-  P("/about", "about", "About Cascade Ventures | Local Web Design & SEO Partner", "Cascade Ventures is a digital growth partner helping local businesses build a credible online presence and turn visitors into inquiries.", { crumbs: [["About"]] }),
-  P("/contact", "contact", "Contact & Quote Request | Cascade Ventures", "Request a quote from Cascade Ventures. Tell us about your business and what you need, and we will follow up.", { crumbs: [["Contact"]] }),
+  P("/why-cascade", "why-cascade", "Why Work With Cascade Ventures? | Southern Manitoba Web Design", "A small, hands-on company for small businesses in Southern Manitoba: clear deliverables, transparent pricing, direct communication and optional ongoing support.", { crumbs: [["Why Cascade Ventures"]] }),
+  P("/about", "about", "About Cascade Ventures | Web Design in Southern Manitoba", "A small, hands-on digital solutions company helping Southern Manitoba small businesses with websites, booking and enquiry systems, and Google visibility.", { crumbs: [["About"]] }),
+  P("/contact", "contact", "Contact & Quote Request | Cascade Ventures", "Request a quote from Cascade Ventures. Tell us about your project and we will follow up. Serving small businesses across Southern Manitoba.", { crumbs: [["Contact"]] }),
   P("/privacy", "privacy", "Privacy Policy (Draft) | Cascade Ventures", "Draft privacy policy for Cascade Ventures, explaining what information this website collects and how it is used.", { crumbs: [["Privacy Policy"]], noindex: true }),
   P("/terms", "terms", "Website Terms and Conditions (Draft) | Cascade Ventures", "Draft website terms and conditions for Cascade Ventures, including the notice that search results are not guaranteed.", { crumbs: [["Terms and Conditions"]], noindex: true }),
   P("/refunds", "refunds", "Refund and Cancellation Policy (Draft) | Cascade Ventures", "Draft refund and cancellation policy template for Cascade Ventures. Terms are yet to be confirmed.", { crumbs: [["Refund and Cancellation Policy"]], noindex: true }),
 ];
-const NAV = [["/website-design", "Website Design"], ["/services", "Services"], ["/pricing", "Pricing"], ["/projects", "Projects"], ["/about", "About"], ["/visibility-audit", "Free Audit"]];
-const FOOT = [["/services", "Services"], ["/website-design", "Website Design"], ["/seo-services", "SEO Services"], ["/pricing", "Pricing"], ["/visibility-audit", "Free Audit"], ["/projects", "Projects"], ["/reviews", "Reviews"], ["/about", "About"], ["/contact", "Contact"]];
+const NAV = [["/services", "Services"], ["/pricing", "Pricing"], ["/projects", "Projects"], ["/about", "About"], ["/visibility-audit", "Free Audit"]];
+const FOOT = [["/services", "Services"], ["/pricing", "Pricing"], ["/monthly-care", "Monthly Care"], ["/visibility-audit", "Free Audit"], ["/projects", "Projects"], ["/why-cascade", "Why Cascade"], ["/about", "About"], ["/contact", "Contact"]];
 const url = (p) => BASE + (p === "/" ? "/" : p);
 
 function jsonld(pg) {
   const g = [];
   if (pg.home) {
-    g.push({ "@type": "Organization", "@id": BASE + "/#organization", name: ORG, url: BASE + "/", logo: BASE + "/assets/logo-512.png", description: "Professional websites and digital visibility solutions designed to help local businesses compete and grow." });
+    g.push({ "@type": "Organization", "@id": BASE + "/#organization", name: ORG, url: BASE + "/", logo: BASE + "/assets/logo-512.png", email: "cascadeventures.ca@gmail.com", telephone: "+1-204-384-8825", areaServed: [{ "@type": "AdministrativeArea", name: "Southern Manitoba, Canada" }, ...SERVICE_AREA.map((c) => ({ "@type": "City", name: c }))], description: "Professional websites and digital visibility solutions designed to help local businesses compete and grow." });
     g.push({ "@type": "WebSite", "@id": BASE + "/#website", name: ORG, url: BASE + "/", publisher: { "@id": BASE + "/#organization" } });
   }
   if (pg.crumbs) {
@@ -93,7 +111,7 @@ function page(pg, body) {
 <meta name="twitter:description" content="${d}">
 <meta name="twitter:image" content="${BASE}/assets/og-image.png">
 <meta name="twitter:image:alt" content="${esc(OGALT)}">
-<meta name="theme-color" content="#101C2C">
+<meta name="theme-color" content="#0B1B3F">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -109,14 +127,15 @@ ${jsonld(pg)}</head>
 <a class="logo" href="/" aria-label="Cascade Ventures home"><i aria-hidden="true"></i><b style="font-weight:inherit">Cascade <span>Ventures</span></b></a>
 <button class="menu" aria-expanded="false" aria-controls="nl">Menu</button>
 <nav aria-label="Main"><ul id="nl">
-${nav}<li><a class="btn" style="padding:.55rem 1.1rem" href="/contact">Get a quote</a></li>
+${nav}<li><a class="btn" href="/contact">Get a quote</a></li>
 </ul></nav></div></header>
 <main id="main" tabindex="-1">
 ${crumbs(pg)}${body}
 </main>
-<footer><div class="wrap"><div><a class="logo" href="/" aria-label="Cascade Ventures home"><i aria-hidden="true"></i><b style="font-weight:inherit">Cascade <span>Ventures</span></b></a><p style="margin-top:.8rem">Get Found. Get Chosen. Grow.</p></div>
+<footer><div class="wrap"><div><a class="logo" href="/" aria-label="Cascade Ventures home"><i aria-hidden="true"></i><b style="font-weight:inherit">Cascade <span>Ventures</span></b></a><p class="tag">Get Found. Get Chosen. Grow.</p></div>
 <ul class="cols">${foot}</ul>
-<p style="width:100%;font-size:.8rem;margin:0">© <span id="yr">2026</span> Cascade Ventures. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> (drafts pending legal review)</p></div></footer>
+<p class="legal">© <span id="yr">2026</span> Cascade Ventures. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> (drafts pending legal review)</p></div></footer>
+${["/contact", "/visibility-audit"].includes(pg.path) ? "" : '<div class="mbar" id="mbar" aria-label="Quick contact"><a class="btn" href="/contact">Request a quote</a><a class="btn ghost" href="tel:+12043848825">Call 204-384-8825</a></div>'}
 <script src="/assets/site.js" defer></script>
 </body>
 </html>
@@ -148,15 +167,14 @@ for (const pg of PAGES) {
   b = b.replace("<!--HERO-->", HM);
   if (!b.includes('class="hero"')) {
     const m = b.match(/^<section(?![^>]*class=)([^>]*)>([\s\S]*?)<\/section>/);
-    const V = { "/services": "px1", "/website-design": "px2", "/seo-services": "px3 flip", "/pricing": "px4", "/projects": "px5 flip", "/reviews": "px1 flip", "/about": "px3", "/contact": "px2", "/visibility-audit": "px4", "/privacy": "px1", "/terms": "px3", "/refunds": "px2" };
+    const V = { "/services": "px1", "/pricing": "px4", "/monthly-care": "px5", "/projects": "px5 flip", "/why-cascade": "px1 flip", "/about": "px3", "/contact": "px2", "/visibility-audit": "px4", "/privacy": "px1", "/terms": "px3", "/refunds": "px2" };
     const v = V[pg.path] || "px1";
     if (m && !m[2].includes("<form")) b = b.replace("<section", `<section class="pagehead ${v}"`);
     else if (pg.path !== "/") b = `<div class="strip ${v}" aria-hidden="true"></div>\n` + b;
   }
   if (HM) b = b.replace('class="wrap grid"', 'class="wrap grid hasmedia"');
   b = b.replace(/\{\{icon:(\w+)\}\}/g, (m, k) => icon(k));
-  b = b.replace("<!--PKGS-->", [...PACKAGES, CARE].map(pkg).join("")).replace("<!--CUSTOM-->", CUSTOM.map((i) => `<li>${esc(i)}</li>`).join("")).replace("<!--PROJECTS-->", PROJECTS.map(proj).join("")).replace("<!--PJNOTE-->", pjNote).replace("<!--REVIEWS-->", REVIEWS.map(rev).join(""));
-  if (REVIEWS.length) b = b.replace(/<!--EMPTY-->[\s\S]*<!--\/EMPTY-->/, "");
+  b = b.replace("<!--PKGS-->", PACKAGES.map((p) => tier(p)).join("")).replace("<!--PLANS-->", CARE_PLANS.map((p) => tier(p, "/ month")).join("")).replace("<!--ADDONS-->", addonRows()).replace("<!--AREA-->", SERVICE_AREA.join(", ")).replace("<!--MCPRICE-->", mcPrice()).replace("<!--MCBILL-->", mcBill()).replace("<!--PNOTE-->", "").replace("<!--CUSTOM-->", CUSTOM.map((i) => `<li>${esc(i)}</li>`).join("")).replace("<!--FOUNDER-->", founder()).replace("<!--RESPONSE-->", RESPONSE_TIME ? `<li>${esc(RESPONSE_TIME)}</li>` : "").replace("<!--CASES-->", PROJECTS.filter((p) => p.case).map(cs).join("")).replace("<!--PROJECTS-->", PROJECTS.filter((p) => !p.case).map(proj).join("")).replace("<!--PJNOTE-->", pjNote).replace("<!--REVIEWSEC-->", REVIEWS.length ? `<section id="clients"><div class="wrap"><h2>What clients say.</h2>${REVIEWS.map(rev).join("")}</div></section>` : "");
   b = b.replace(/<!--\/?EMPTY-->/g, "");
   fs.writeFileSync(pg.path === "/" ? "index.html" : pg.path.slice(1) + ".html", min(page(pg, b))); n++;
 }
