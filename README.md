@@ -7,14 +7,12 @@ Static pages built from shared parts, plus one Vercel function. No framework.
 |---|---|---|
 | `/` | index.html | yes |
 | `/services` | services.html | yes |
-| `/website-design` | website-design.html | yes |
-| `/seo-services` | seo-services.html | yes |
 | `/pricing` | pricing.html | yes |
 | `/visibility-audit` | visibility-audit.html | yes |
 | `/projects` | projects.html | yes |
 | `/about` | about.html | yes |
 | `/contact` | contact.html | yes |
-| `/reviews` | reviews.html | **noindex** until real reviews exist |
+| `/why-cascade` | why-cascade.html | **noindex** until real reviews exist |
 | `/privacy`, `/terms`, `/refunds` | privacy.html, terms.html, refunds.html | **noindex** until legally completed |
 | 404 | 404.html | noindex |
 
@@ -47,9 +45,9 @@ Vercel builds a Preview deployment for the `redesign` branch automatically. Do n
 Set `gaId` at the top of `assets/site.js`. A consent bar then appears and analytics loads only after Accept. Because the CSP is strict, also add `https://www.googletagmanager.com` to `script-src` and `https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com` to `connect-src` (and `https://*.google-analytics.com` to `img-src`) in `scripts/update-csp.mjs`, run it, and update the privacy page.
 
 ## Remaining placeholders and review items
-- No business contact details were supplied (phone, email, address): the Contact page says so. Add them.
+- Contact page lists email cascadeventures.ca@gmail.com and phone 204-384-8825 (tel link assumes +1). No business address supplied yet.
 - Privacy, Terms and Refund pages are drafts with `[bracketed]` gaps and need a lawyer; `legal/service-agreement-template.md` is a template. Nothing here claims legal compliance.
-- Pricing shows "Price to be confirmed" for every package. Reviews are empty by design. Projects shows labelled concept layouts only.
+- Pricing: prices live in content/data.mjs (PACKAGES, CARE_PLANS, ADDONS); edit and rebuild. /website-design and /seo-services now redirect (308) to Services via vercel.json. Nothing is invented. Reviews are empty by design. Projects shows labelled concept layouts only.
 - Confirm logo rights (see `LICENSES.md`). The social image and schema logo were made from the logo.
 - Structured data uses only name, URL, logo, description, breadcrumbs and services. Add address, phone or opening hours (LocalBusiness) only once real details exist.
 - `package.json` and `vercel.json` are publicly reachable on Vercel (harmless). `.vercelignore` keeps `content/`, `scripts/`, `legal/` and docs out of the deployment.
