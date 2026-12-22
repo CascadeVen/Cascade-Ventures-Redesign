@@ -1,18 +1,17 @@
 // Builds every page from content/*.html partials into the project root.
 // Usage: node scripts/build-pages.mjs   (then node scripts/update-csp.mjs)
 import fs from "fs";
-import { PACKAGES, CARE_PLANS, ADDONS, SERVICE_AREA, CARE, CUSTOM, PROJECTS, REVIEWS, FOUNDER, RESPONSE_TIME, MONTHLY } from "../content/data.mjs";
+import { BUSINESS, CLIENT_WORK, TOWNS, MAIN, OFFERS, ADDONS, SERVICE_AREA, CUSTOM, PROJECTS, REVIEWS, FOUNDER, RESPONSE_TIME, MONTHLY } from "../content/data.mjs";
 const BASE = "https://www.cascadeventures.ca", ORG = "Cascade Ventures";
 const OGALT = "Cascade Ventures logo: a mountain, lake and waterfall mark, with the tagline Get Found. Get Chosen. Grow.";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ul = (a, c = "chk") => `<ul class="${c}">${a.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
 const tbc = (t) => `<span class="tbc">${t}</span>`;
 const money = (p, t = "Price to be confirmed") => (p.price ? `<b>${esc(p.price)}</b>${p.unit ? `<span> ${esc(p.unit)}</span>` : ""}` : `<b class="tbc">${t}</b>`);
-const tier = (p, unit) => `<div class="ptier"><h3>${esc(p.name)}</h3><p class="price"><b>${esc(p.price)}</b>${unit ? `<span> ${unit}</span>` : ""}</p>${p.pages ? `<p class="pg">${esc(p.pages)}</p>` : ""}<ul class="chk">${p.includes.map((i) => `<li>${esc(i)}</li>`).join("")}</ul><p class="dl"><b>${p.time ? "Delivery:" : "Support:"}</b> ${esc(p.time || p.response)}</p><a class="btn ghost" href="/contact?package=${encodeURIComponent(p.name)}">Request a quote<span class="vh"> for ${esc(p.name)}</span></a></div>`;
+const tier = (p, unit) => `<div class="ptier"><h3>${esc(p.name)}</h3><p class="price"><b>${esc(p.price)}</b>${unit ? `<span> ${unit}</span>` : ""}</p>${p.pages ? `<p class="pg">${esc(p.pages)}</p>` : ""}<ul class="chk">${p.includes.map((i) => `<li>${esc(i)}</li>`).join("")}</ul><p class="dl"><b>${p.time ? "Delivery:" : "Support:"}</b> ${esc(p.time || p.response)}</p><a class="btn ghost" href="/contact#package=${encodeURIComponent(p.name)}">Request a quote<span class="vh"> for ${esc(p.name)}</span></a></div>`;
 const addonRows = () => `<ul class="prow">${ADDONS.map((a) => `<li><span>${esc(a.name)}</span><b>${esc(a.price)}</b></li>`).join("")}</ul>`;
 const mcLine = (v, t = "Confirmed in your quote") => (v ? esc(v) : `<span class="tbc">${t}</span>`);
 const mcItem = (s, addon) => `<article class="mci${addon ? " add" : ""}"><div class="mch"><h3>${esc(s.name)}</h3><span class="mcb">${addon ? "Add-on, priced separately" : "Included"}</span></div><h4>What you receive</h4>${Array.isArray(s.gets) ? ul(s.gets) : `<p>${esc(s.gets)}</p>`}<dl class="mcm"><div><dt>How often</dt><dd>${mcLine(s.frequency)}</dd></div><div><dt>Limits</dt><dd>${mcLine(s.limits)}</dd></div>${addon ? `<div><dt>Monthly price</dt><dd>${mcLine(s.price, "To be confirmed")}</dd></div>` : ""}</dl></article>`;
-const mcPrice = () => `<ul class="prow">${CARE_PLANS.map((p) => `<li><span>${esc(p.name)}</span><b>${esc(p.price)}<small> / month</small></b></li>`).join("")}</ul><p class="fine2">Prices are in Canadian dollars.</p>`;
 const mcBill = () => `<h3 class="csh">Billing</h3><p>${MONTHLY.billing ? esc(MONTHLY.billing) : "Billing details, such as when you are charged and how you pay, are confirmed in your written quote before you agree."}</p><h3 class="csh">Cancellation</h3><p>${MONTHLY.cancellation ? esc(MONTHLY.cancellation) : "Cancellation terms, including any notice period, are confirmed in writing before you agree. Monthly care is optional, so you are never required to take it with a project."}</p>`;
 const founder = () => FOUNDER ? `<section><div class="wrap split fnd"><div>${FOUNDER.photo ? `<img class="fph" src="${esc(FOUNDER.photo)}" alt="${esc(FOUNDER.photoAlt || FOUNDER.name)}" width="640" height="800" loading="lazy">` : ""}</div><div><h2>Meet ${esc(FOUNDER.name)}.</h2>${FOUNDER.role ? `<p class="mute">${esc(FOUNDER.role)}</p>` : ""}${FOUNDER.bio.map((x) => `<p>${esc(x)}</p>`).join("")}</div></div></section>` : "";
 const cs = (p) => {
@@ -32,36 +31,60 @@ const real = PROJECTS.some((p) => !p.example && !p.demo);
 const hasDemo = PROJECTS.some((p) => p.demo);
 const pjNote = real ? "" : hasDemo ? `<div class="note">These are concept demos we built to show what is possible. They are not commissioned client work. Real client projects will appear here once each client has approved how they are shown.</div>` : `<div class="note">Our portfolio is being developed. The layouts below are concept demonstrations of how projects will be presented. They are not commissioned client work. Real projects will appear here once the client has approved how they are shown.</div>`;
 
+const rows = (a) => `<ul class="prow">${a.map(([n, p]) => `<li><span>${n}</span><b>${p}</b></li>`).join("")}</ul>`;
+const li = (a) => a.map((i) => `<li>${esc(i)}</li>`).join("");
+const mainCard = () => { const f = MAIN.founding; return `<div class="main-pkg"><div class="mp-head"><span class="badge">Founding offer: ${f.spots} spots</span><h3>${esc(MAIN.name)}</h3><p>${esc(MAIN.tagline)}</p><div class="mp-price"><p class="price"><b>${esc(f.monthly)}</b><span> / month</span></p><p class="price"><b>${esc(f.setup)}</b><span> setup</span></p></div><p class="was">Regular price ${esc(MAIN.monthly)} a month and ${esc(MAIN.setup)} setup.</p><p class="fine2">${esc(f.terms)} Launch in ${esc(MAIN.launch.toLowerCase())} once we have your details. Ad spend is paid directly to Google.</p><a class="btn" href="/contact#package=${encodeURIComponent(MAIN.name)}">Request a quote<span class="vh"> for the ${esc(MAIN.name)}</span></a></div><div class="mp-lists"><div><h4>Setup includes</h4><ul class="chk">${li(MAIN.setupIncludes)}</ul></div><div><h4>Every month</h4><ul class="chk">${li(MAIN.monthlyIncludes)}</ul></div></div></div>`; };
+const offerCard = (o) => `<div class="offer" id="${o.id}"><img src="/assets/${o.id === "intake" ? "booking" : "hvac-website"}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><h3>${esc(o.name)}</h3><p>${esc(o.tagline)}</p><p class="price"><b>${esc(o.setup)}</b><span> ${o.monthly ? "setup" : "one-time"}</span>${o.monthly ? ` <b>${esc(o.monthly)}</b><span> / month</span>` : ""}</p><ul class="chk">${li(o.includes)}</ul><p class="fine2">${esc(o.note)}</p><div class="btns"><a class="btn ghost" href="/contact#package=${encodeURIComponent(o.name)}">Request a quote<span class="vh"> for ${esc(o.name)}</span></a><a class="btn ghost" href="${o.href}">Learn more<span class="vh"> about ${esc(o.name)}</span></a></div></div>`;
+const offers = () => `<div class="offers">${OFFERS.map(offerCard).join("")}</div>`;
+const mainRows = () => rows([[`${esc(MAIN.name)}, founding rate`, `${esc(MAIN.founding.monthly)}<small> / month + ${esc(MAIN.founding.setup)} setup</small>`], [`${esc(MAIN.name)}, regular rate`, `${esc(MAIN.monthly)}<small> / month + ${esc(MAIN.setup)} setup</small>`]]);
+const offerRows = (id) => { const o = OFFERS.find((x) => x.id === id); return rows([[esc(o.name), `${esc(o.setup)}<small>${o.monthly ? " setup + " + esc(o.monthly) + " / month" : " one-time"}</small>`]]); };
+const testimonials = () => REVIEWS.length ? `<section class="alt" id="clients"><div class="wrap"><h2>What clients say.</h2><div class="revs">${REVIEWS.map(rev).join("")}</div></div></section>` : "";
+const clientWork = () => CLIENT_WORK.length ? `<section id="client-work"><div class="wrap"><h2>Client work.</h2>${CLIENT_WORK.map((c) => `<article class="cw">${c.image ? `<img src="${esc(c.image.src)}" alt="${esc(c.image.alt)}" width="${c.image.width}" height="${c.image.height}" loading="lazy">` : ""}<div><h3>${esc(c.client)}</h3>${c.sector ? `<p class="mute">${esc(c.sector)}</p>` : ""}<h4>The problem</h4><p>${esc(c.problem)}</p><h4>What we built</h4>${ul(c.built)}<h4>The result</h4><p>${esc(c.result)}</p>${c.testimonial ? `<blockquote class="cwq">${esc(c.testimonial.quote)}<footer>${esc(c.testimonial.name)}${c.testimonial.role ? ", " + esc(c.testimonial.role) : ""}</footer></blockquote>` : ""}${c.url ? `<p><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Visit the site<span class="vh"> for ${esc(c.client)} (opens in a new tab)</span> ↗</a></p>` : ""}</div></article>`).join("")}</div></section>` : "";
+const faqs = (a) => `<div class="faqs">${a.map(([q, x]) => `<details class="faq"><summary>${q}</summary><p>${x}</p></details>`).join("")}</div>`;
+const townBody = (t) => `<section><div class="wrap"><span class="eyebrow">Service area</span><h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p><div class="btns"><a class="btn" href="/contact">Request a quote</a><a class="btn ghost" href="/visibility-audit">Get a free visibility audit</a></div></div></section>
+<section><div class="wrap"><h2>What it is like to win customers online in ${esc(t.name)}.</h2><ul class="diff three">${t.landscape.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("")}</ul></div></section>
+<section class="alt"><div class="wrap split"><div><h2>How we work with ${esc(t.name)} HVAC companies.</h2>${t.figure || ""}</div><div><ul class="chk">${t.work.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>${t.meetNote || ""}</div></div></section>
+<section><div class="wrap"><h2>Where ${esc(t.name)} businesses usually start.</h2><div class="svhub">${t.focus.map(([h, n, p]) => `<a class="svcard" href="${h}"><h3>${esc(n)}</h3><p>${esc(p)}</p><span class="go">${esc(n)} →</span></a>`).join("")}</div><p><a href="/pricing">See starting prices</a></p></div></section>
+<section class="alt"><div class="wrap"><h2>Questions from ${esc(t.name)} businesses.</h2>${faqs(t.faqs)}</div></section>
+<!--TESTIMONIALS-->
+<section class="band"><div class="wrap"><h2>Tell us about your ${esc(t.name)} business.</h2><p>Answer two quick questions and leave your email. A person reads every request.</p><div class="btns"><a class="btn" href="/contact">Request a quote</a><a class="btn ghost" href="/service-areas">All service areas</a></div></div></section>`;
+
 const P = (path, partial, title, desc, o = {}) => ({ path, partial, title, desc, ...o });
 const PAGES = [
-  P("/", "home", "Web Design & Local SEO, Southern Manitoba | Cascade Ventures", "Professional websites, enquiry and booking automation, and local SEO for small businesses in Southern Manitoba. Request a quote or a free visibility audit.", { home: true }),
-  P("/services", "services", "Web Design, Automation & SEO Services | Cascade Ventures", "Website design, forms and scheduling, CRM setup, DM automation, review cards, SEO, email and SMS for local businesses. No ranking guarantees.", { crumbs: [["Services"]] }),
-  P("/pricing", "pricing", "Website Pricing from $499 | Cascade Ventures", "Website packages from $499, optional monthly care from $39 a month and add-on services for Southern Manitoba small businesses. Prices in CAD.", { crumbs: [["Pricing"]] }),
-  P("/monthly-care", "monthly-care", "Optional Monthly Website Care from $39 | Cascade Ventures", "Four optional monthly plans from $39: hosting, updates, monitoring, small edits, support and local visibility work. No long-term contract.", { crumbs: [["Pricing", "/pricing"], ["Monthly care"]] }),
-  P("/visibility-audit", "visibility-audit", "Free Online Visibility Audit | Cascade Ventures", "Request a free review of your website and local search presence. A person reviews your business and sends a plain-language summary.", { crumbs: [["Free Visibility Audit"]] }),
-  P("/projects", "projects", "Projects & Concept Demonstrations | Cascade Ventures", "Project gallery for Cascade Ventures. Concept layouts are demonstrations, not client work. Real projects appear once clients approve them.", { crumbs: [["Projects"]] }),
-  P("/why-cascade", "why-cascade", "Why Work With Cascade Ventures? | Southern Manitoba Web Design", "A small, hands-on company for small businesses in Southern Manitoba: clear deliverables, transparent pricing, direct communication and optional ongoing support.", { crumbs: [["Why Cascade Ventures"]] }),
-  P("/about", "about", "About Cascade Ventures | Web Design in Southern Manitoba", "A small, hands-on digital solutions company helping Southern Manitoba small businesses with websites, booking and enquiry systems, and Google visibility.", { crumbs: [["About"]] }),
-  P("/contact", "contact", "Contact & Quote Request | Cascade Ventures", "Request a quote from Cascade Ventures. Tell us about your project and we will follow up. Serving small businesses across Southern Manitoba.", { crumbs: [["Contact"]] }),
+  P("/", "home", "HVAC Marketing in Winnipeg: More Booked Jobs | Cascade", "HVAC marketing for Winnipeg heating and cooling companies: Google Local Services Ads, Google Business Profile, HVAC SEO and reviews. Founding rate $997 a month.", { home: true }),
+  P("/services", "services", "HVAC Lead Generation Services, Winnipeg | Cascade Ventures", "Local Services Ads, Google Business Profile, local SEO and review management for Winnipeg HVAC companies, plus online booking and HVAC websites.", { crumbs: [["Services"]] }),
+  P("/services/web-design", "services/web-design", "HVAC Website Design in Winnipeg | Cascade Ventures", "Mobile-first websites for Winnipeg heating and cooling companies: up to 5 pages, click-to-call and quote forms, for $997 CAD one-time with no monthly fee required.", { crumbs: [["Services", "/services"], ["HVAC websites"]], service: ["HVAC website design", "Mobile-first website design for heating and cooling companies, with click-to-call, quote forms and on-page SEO."] }),
+  P("/services/automation", "services/automation", "Online Booking for HVAC Companies, Winnipeg | Cascade", "Online booking for Winnipeg HVAC companies: 24/7 booking, intake questions, email and text reminders, rescheduling links and optional deposits at booking.", { crumbs: [["Services", "/services"], ["Online booking"]], service: ["Online booking and intake for HVAC companies", "Online booking with intake questions, email and text reminders, rescheduling links and optional deposits for heating and cooling companies."] }),
+  P("/services/local-services-ads", "services/local-services-ads", "Google Local Services Ads for Winnipeg HVAC | Cascade", "Google Local Services Ads setup and monthly management for Winnipeg heating and cooling companies. Pay per lead, with ad spend paid directly to Google.", { crumbs: [["Services", "/services"], ["Local Services Ads"]], service: ["Google Local Services Ads management", "Setup and monthly management of Google Local Services Ads for heating and cooling companies."] }),
+  P("/services/local-seo", "services/local-seo", "HVAC SEO in Winnipeg: Local SEO & Google Profile | Cascade", "HVAC SEO for Winnipeg heating and cooling companies: Google Business Profile, HVAC categories, service areas, listings and regular posts. No guarantees.", { crumbs: [["Services", "/services"], ["Local SEO"]], service: ["Local SEO for HVAC companies", "Local SEO, Google Business Profile setup and ongoing visibility work for heating and cooling companies."] }),
+  P("/services/review-cards", "services/review-cards", "Google Review Management for HVAC, Winnipeg | Cascade", "Google review requests, reply help or optional automatic replies, and tap-or-scan review cards for Winnipeg HVAC companies, following Google's policies.", { crumbs: [["Services", "/services"], ["Review management"]], service: ["Google review management for HVAC companies", "Review requesting, help replying to Google reviews and tap-or-scan review cards for heating and cooling companies."] }),
+  P("/service-areas", "service-areas", "Service Areas: Winnipeg and Nearby | Cascade Ventures", "Cascade Ventures works with heating and cooling companies in Winnipeg and nearby communities, handling Google ads, profiles, reviews and websites remotely.", { crumbs: [["Service areas"]] }),
+  ...TOWNS.map((t) => P("/service-areas/" + t.slug, null, t.title, t.desc, { crumbs: [["Service areas", "/service-areas"], [t.name]], body: townBody(t), town: t.name })),
+  P("/pricing", "pricing", "HVAC Lead System Pricing, Winnipeg | Cascade Ventures", "Founding rate $997 a month for the HVAC Lead System: Local Services Ads, Google profile, local SEO, a landing page and reviews. Plus booking and websites.", { crumbs: [["Pricing"]] }),
+  P("/visibility-audit", "visibility-audit", "Free HVAC Marketing Audit, Winnipeg | Cascade Ventures", "Free marketing audit for Winnipeg HVAC companies: your website, Google profile, reviews and Local Services Ads readiness, with three written priorities.", { crumbs: [["Free Visibility Audit"]] }),
+  P("/projects", "projects", "HVAC Website & Landing Page Demos | Cascade Ventures", "Concept demos by Cascade Ventures: a high-converting HVAC landing page for a fictional Winnipeg company, a barber booking site and a recruiting site.", { crumbs: [["Projects"]] }),
+  P("/why-cascade", "why-cascade", "Why Work With Cascade Ventures? | Winnipeg HVAC Marketing", "A small, hands-on company for Winnipeg HVAC companies: published prices, written quotes, honest reporting on calls and leads, and no ranking guarantees.", { crumbs: [["Why Cascade Ventures"]] }),
+  P("/about", "about", "About Cascade Ventures | HVAC Marketing in Winnipeg", "A small, hands-on company helping Winnipeg heating and cooling companies get more booked jobs from Google, through ads, Google profiles, reviews and websites.", { crumbs: [["About"]] }),
+  P("/contact", "contact", "Contact & Quote Request | Cascade Ventures", "Request a quote from Cascade Ventures in two quick steps. Tell us what you need and we will follow up. Working with heating and cooling companies in Winnipeg.", { crumbs: [["Contact"]] }),
   P("/privacy", "privacy", "Privacy Policy (Draft) | Cascade Ventures", "Draft privacy policy for Cascade Ventures, explaining what information this website collects and how it is used.", { crumbs: [["Privacy Policy"]], noindex: true }),
   P("/terms", "terms", "Website Terms and Conditions (Draft) | Cascade Ventures", "Draft website terms and conditions for Cascade Ventures, including the notice that search results are not guaranteed.", { crumbs: [["Terms and Conditions"]], noindex: true }),
   P("/refunds", "refunds", "Refund and Cancellation Policy (Draft) | Cascade Ventures", "Draft refund and cancellation policy template for Cascade Ventures. Terms are yet to be confirmed.", { crumbs: [["Refund and Cancellation Policy"]], noindex: true }),
 ];
 const NAV = [["/services", "Services"], ["/pricing", "Pricing"], ["/projects", "Projects"], ["/about", "About"], ["/visibility-audit", "Free Audit"]];
-const FOOT = [["/services", "Services"], ["/pricing", "Pricing"], ["/monthly-care", "Monthly Care"], ["/visibility-audit", "Free Audit"], ["/projects", "Projects"], ["/why-cascade", "Why Cascade"], ["/about", "About"], ["/contact", "Contact"]];
+const FOOT = [["/services", "Services"], ["/service-areas", "Service areas"], ["/service-areas/winnipeg", "Winnipeg"], ["/pricing", "Pricing"], ["/services/local-services-ads", "Local Services Ads"], ["/visibility-audit", "Free Audit"], ["/projects", "Projects"], ["/why-cascade", "Why Cascade"], ["/about", "About"], ["/contact", "Contact"]];
 const url = (p) => BASE + (p === "/" ? "/" : p);
 
 function jsonld(pg) {
   const g = [];
+  g.push({ "@type": "ProfessionalService", "@id": BASE + "/#business", name: BUSINESS.name, url: BASE + "/", logo: BASE + "/assets/logo-512.png", image: BASE + "/assets/og-image.png", email: BUSINESS.email, telephone: BUSINESS.phoneIntl, ...(BUSINESS.address ? { address: BUSINESS.address } : {}), areaServed: [...SERVICE_AREA.map((c) => ({ "@type": "City", name: c + ", MB" }))], priceRange: "$$", description: "Google Local Services Ads, Google Business Profile, local SEO, review management and websites for Winnipeg heating and cooling companies." });
   if (pg.home) {
-    g.push({ "@type": "Organization", "@id": BASE + "/#organization", name: ORG, url: BASE + "/", logo: BASE + "/assets/logo-512.png", email: "cascadeventures.ca@gmail.com", telephone: "+1-204-384-8825", areaServed: [{ "@type": "AdministrativeArea", name: "Southern Manitoba, Canada" }, ...SERVICE_AREA.map((c) => ({ "@type": "City", name: c }))], description: "Professional websites and digital visibility solutions designed to help local businesses compete and grow." });
-    g.push({ "@type": "WebSite", "@id": BASE + "/#website", name: ORG, url: BASE + "/", publisher: { "@id": BASE + "/#organization" } });
+    g.push({ "@type": "WebSite", "@id": BASE + "/#website", name: ORG, url: BASE + "/", publisher: { "@id": BASE + "/#business" } });
   }
   if (pg.crumbs) {
     const items = [["Home", "/"], ...pg.crumbs.map((c) => [c[0], c[1] || pg.path])];
     g.push({ "@type": "BreadcrumbList", itemListElement: items.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c[0], item: url(c[1]) })) });
   }
-  if (pg.service) g.push({ "@type": "Service", name: pg.service[0], description: pg.service[1], url: url(pg.path), provider: { "@type": "Organization", name: ORG, url: BASE + "/" } });
+  if (pg.service) g.push({ "@type": "Service", name: pg.service[0], serviceType: pg.service[0], description: pg.service[1], url: url(pg.path), provider: { "@id": BASE + "/#business" }, areaServed: { "@type": "City", name: "Winnipeg, MB" } });
   return g.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": g })}</script>\n` : "";
 }
 function crumbs(pg) {
@@ -85,7 +108,7 @@ function heroMedia() {
 const HM = heroMedia();
 function page(pg, body) {
   const u = url(pg.path), t = esc(pg.title), d = esc(pg.desc);
-  const nav = NAV.map(([h, l]) => `<li><a href="${h}"${h === pg.path ? ' aria-current="page"' : ""}>${l}</a></li>`).join("");
+  const nav = NAV.map(([h, l]) => `<li><a href="${h}"${h === pg.path ? ' aria-current="page"' : h !== "/" && pg.path.startsWith(h + "/") ? ' aria-current="true"' : ""}>${l}</a></li>`).join("");
   const foot = FOOT.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("");
   return `<!DOCTYPE html>
 <html lang="en">
@@ -132,7 +155,7 @@ ${nav}<li><a class="btn" href="/contact">Get a quote</a></li>
 <main id="main" tabindex="-1">
 ${crumbs(pg)}${body}
 </main>
-<footer><div class="wrap"><div><a class="logo" href="/" aria-label="Cascade Ventures home"><i aria-hidden="true"></i><b style="font-weight:inherit">Cascade <span>Ventures</span></b></a><p class="tag">Get Found. Get Chosen. Grow.</p></div>
+<footer><div class="wrap"><div><a class="logo" href="/" aria-label="Cascade Ventures home"><i aria-hidden="true"></i><b style="font-weight:inherit">Cascade <span>Ventures</span></b></a><p class="tag">Get Found. Get Chosen. Grow.</p><p class="nap">${esc(BUSINESS.name)}<br><a href="tel:${BUSINESS.phoneIntl.replace(/-/g, "")}">${esc(BUSINESS.phone)}</a><br><a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a><br>Serving Winnipeg and area</p></div>
 <ul class="cols">${foot}</ul>
 <p class="legal">© <span id="yr">2026</span> Cascade Ventures. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> (drafts pending legal review)</p></div></footer>
 ${["/contact", "/visibility-audit"].includes(pg.path) ? "" : '<div class="mbar" id="mbar" aria-label="Quick contact"><a class="btn" href="/contact">Request a quote</a><a class="btn ghost" href="tel:+12043848825">Call 204-384-8825</a></div>'}
@@ -163,7 +186,7 @@ const icon = (k) => `<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24
 const min = (h) => h.replace(/<!--[\s\S]*?-->/g, "").replace(/\n\s*/g, "");
 let n = 0;
 for (const pg of PAGES) {
-  let b = fs.readFileSync(`content/${pg.partial}.html`, "utf8");
+  let b = pg.body || fs.readFileSync(`content/${pg.partial}.html`, "utf8");
   b = b.replace("<!--HERO-->", HM);
   if (!b.includes('class="hero"')) {
     const m = b.match(/^<section(?![^>]*class=)([^>]*)>([\s\S]*?)<\/section>/);
@@ -174,12 +197,20 @@ for (const pg of PAGES) {
   }
   if (HM) b = b.replace('class="wrap grid"', 'class="wrap grid hasmedia"');
   b = b.replace(/\{\{icon:(\w+)\}\}/g, (m, k) => icon(k));
-  b = b.replace("<!--PKGS-->", PACKAGES.map((p) => tier(p)).join("")).replace("<!--PLANS-->", CARE_PLANS.map((p) => tier(p, "/ month")).join("")).replace("<!--ADDONS-->", addonRows()).replace("<!--AREA-->", SERVICE_AREA.join(", ")).replace("<!--MCPRICE-->", mcPrice()).replace("<!--MCBILL-->", mcBill()).replace("<!--PNOTE-->", "").replace("<!--CUSTOM-->", CUSTOM.map((i) => `<li>${esc(i)}</li>`).join("")).replace("<!--FOUNDER-->", founder()).replace("<!--RESPONSE-->", RESPONSE_TIME ? `<li>${esc(RESPONSE_TIME)}</li>` : "").replace("<!--CASES-->", PROJECTS.filter((p) => p.case).map(cs).join("")).replace("<!--PROJECTS-->", PROJECTS.filter((p) => !p.case).map(proj).join("")).replace("<!--PJNOTE-->", pjNote).replace("<!--REVIEWSEC-->", REVIEWS.length ? `<section id="clients"><div class="wrap"><h2>What clients say.</h2>${REVIEWS.map(rev).join("")}</div></section>` : "");
+  b = b.replace("<!--MAIN-->", mainCard()).replace("<!--OFFERS-->", offers()).replace("<!--INTAKEROW-->", offerRows("intake")).replace("<!--SITEROW-->", offerRows("website")).replace("<!--ADDONS-->", addonRows()).replace("<!--AREA-->", SERVICE_AREA.join(", ")).replace("<!--MAINROWS-->", mainRows()).replace("<!--TESTIMONIALS-->", testimonials()).replace("<!--CLIENTWORK-->", clientWork()).replace("<!--TOWNLINKS-->", TOWNS.map((t) => `<li><a href="/service-areas/${t.slug}">${esc(t.name)}</a></li>`).join("")).replace("<!--MCBILL-->", mcBill()).replace("<!--PNOTE-->", "").replace("<!--CUSTOM-->", CUSTOM.map((i) => `<li>${esc(i)}</li>`).join("")).replace("<!--FOUNDER-->", founder()).replace("<!--RESPONSE-->", RESPONSE_TIME ? `<li>${esc(RESPONSE_TIME)}</li>` : "").replace("<!--CASES-->", PROJECTS.filter((p) => p.case).map(cs).join("")).replace("<!--PROJECTS-->", PROJECTS.filter((p) => !p.case).map(proj).join("")).replace("<!--PJNOTE-->", pjNote).replace("<!--REVIEWSEC-->", REVIEWS.length ? `<section id="clients"><div class="wrap"><h2>What clients say.</h2>${REVIEWS.map(rev).join("")}</div></section>` : "");
   b = b.replace(/<!--\/?EMPTY-->/g, "");
-  fs.writeFileSync(pg.path === "/" ? "index.html" : pg.path.slice(1) + ".html", min(page(pg, b))); n++;
+  const out = pg.path === "/" ? "index.html" : pg.path.slice(1) + ".html"; if (out.includes("/")) fs.mkdirSync(out.slice(0, out.lastIndexOf("/")), { recursive: true }); fs.writeFileSync(out, min(page(pg, b))); n++;
 }
 fs.writeFileSync("404.html", min(page({ path: "/404", noindex: true, title: "Page Not Found | Cascade Ventures", desc: "The page you were looking for could not be found." }, `<section><div class="wrap"><span class="eyebrow">404</span><h1>We couldn’t find that page.</h1><p>The link may be out of date. Try one of these instead.</p><div class="btns"><a class="btn" href="/">Go to the homepage</a><a class="btn ghost" href="/contact">Contact us</a></div></div></section>`)));
 const day = new Date().toISOString().slice(0, 10);
 fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.filter((p) => !p.noindex).map((p) => `  <url><loc>${url(p.path)}</loc><lastmod>${day}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`Built ${n} pages + 404.html, sitemap.xml (${PAGES.filter((p) => !p.noindex).length} URLs), robots.txt`);
+
+// List open [[OWNER: ...]] placeholders. They live only in source files and are stripped from the built pages.
+const open = [];
+const scan = (dir) => { for (const f of fs.readdirSync(dir, { withFileTypes: true })) { const p = dir + "/" + f.name; if (f.isDirectory()) scan(p); else if (/\.(html|mjs)$/.test(f.name)) fs.readFileSync(p, "utf8").split("\n").forEach((l, i) => { for (const m of l.matchAll(/\[\[OWNER:[^\]]*\]\]/g)) open.push(`${p}:${i + 1}  ${m[0]}`); }); } };
+scan("content");
+if (open.length) console.log(`\nOpen owner placeholders (${open.length}):\n` + open.join("\n"));
+const leaked = fs.readdirSync(".", { recursive: true }).filter((f) => String(f).endsWith(".html") && !String(f).startsWith("content") && fs.readFileSync(String(f), "utf8").includes("[[OWNER"));
+if (leaked.length) { console.error("ERROR: placeholder text reached built pages: " + leaked.join(", ")); process.exit(1); }
