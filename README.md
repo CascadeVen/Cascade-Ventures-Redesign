@@ -60,3 +60,10 @@ Drop your own footage into `assets/` and run `node scripts/build-pages.mjs && no
 - Video: `hero.mp4` (H.264) and/or `hero.webm`, muted, ~720x900 portrait or similar, under ~3 MB, 8-15 s loop. Optional poster: `hero.jpg` or `hero.webp`.
 - Photo only: `hero.jpg` or `hero.webp` (about 900x1100). Set the alt text with `HERO_ALT="description" node scripts/build-pages.mjs`.
 Without these files the animated waterfall graphic is shown. Use footage you own or are licensed to use. With reduced motion on, the video does not autoplay.
+
+## Service pages, town pages and owner placeholders (Dec 2026)
+- Service pages: `content/services/*.html` → `/services/web-design`, `/services/automation`, `/services/local-seo`, `/services/review-cards`. `/services` is a short hub.
+- Town pages: add an entry to `TOWNS` in `content/data.mjs` (each needs town-specific content, not a swapped name). The `/service-areas` hub lists them automatically.
+- Client work (`CLIENT_WORK`) and testimonials (`REVIEWS`) in `content/data.mjs` render only when filled in.
+- Owner placeholders are written as `[[OWNER: ...]]` inside source comments only. `node scripts/build-pages.mjs` prints every open one with its file and line, and fails if any placeholder text reaches a built page.
+- Redirects (vercel.json, via scripts/update-csp.mjs): /website-design → /services/web-design, /seo-services → /services/local-seo, /reviews → /why-cascade.

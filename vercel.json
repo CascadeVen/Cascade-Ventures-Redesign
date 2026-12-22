@@ -3,18 +3,23 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/monthly-care",
+      "destination": "/pricing#monthly",
+      "permanent": true
+    },
+    {
       "source": "/reviews",
       "destination": "/why-cascade",
       "permanent": true
     },
     {
       "source": "/website-design",
-      "destination": "/services#websites",
+      "destination": "/services/web-design",
       "permanent": true
     },
     {
       "source": "/seo-services",
-      "destination": "/services#online-visibility",
+      "destination": "/services/local-seo",
       "permanent": true
     }
   ],
