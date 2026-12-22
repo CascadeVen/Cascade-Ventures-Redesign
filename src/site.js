@@ -10,15 +10,16 @@ var LEG={services:"/services",pricing:"/pricing",audit:"/visibility-audit",work:
 if(location.pathname==="/"&&LEG[location.hash.slice(1)])location.replace(LEG[location.hash.slice(1)]);
 // Pricing buttons pass ?package=Name so the quote form can mention it.
 
-// Guided quote form: choose a need, choose a business type, then leave an email.
-(function(){var f=document.getElementById("qf");if(!f||!f.querySelector(".qstep"))return;var steps=[].slice.call(f.querySelectorAll(".qstep")),n=0,prog=document.getElementById("qprog"),pk=new URLSearchParams(location.search).get("package");
-if(pk){pk=pk.slice(0,80);f.elements["Package of interest"].value=pk;var pe=document.getElementById("qpkg");pe.textContent="Package of interest: "+pk;pe.hidden=false}
+// Guided forms (quote and audit): tap through the button steps, then leave details on the last step.
+document.querySelectorAll("form[data-guided]").forEach(function(f){var steps=[].slice.call(f.querySelectorAll(".qstep")),n=0,prog=f.querySelector(".qprog"),sum=f.querySelector(".qsum"),names=[];
+f.querySelectorAll(".qopt").forEach(function(b){if(names.indexOf(b.dataset.name)<0)names.push(b.dataset.name)});
+function pkgFill(){var pk=(location.hash.match(/^#package=([^&]*)/)||[])[1],pe=f.querySelector(".qpkg"),pf=f.elements["Package of interest"];try{pk=pk?decodeURIComponent(pk.replace(/\+/g," ")):new URLSearchParams(location.search).get("package")}catch(e){pk=null}if(!pe||!pf)return;pk=pk?pk.slice(0,80):"";pf.value=pk;pe.textContent=pk?"Package of interest: "+pk:"";pe.hidden=!pk}pkgFill();addEventListener("hashchange",pkgFill);
 function show(i,focus){n=i;steps.forEach(function(s,k){s.hidden=k!==i});prog.textContent="Step "+(i+1)+" of "+steps.length;
 f.querySelectorAll(".qopt").forEach(function(b){b.setAttribute("aria-pressed",f.elements[b.dataset.name].value===b.dataset.val?"true":"false")});
-document.getElementById("qsum").textContent=[f.elements["Need"].value,f.elements["Business type"].value].filter(Boolean).join(" · ");
+if(sum)sum.textContent=names.map(function(k){return f.elements[k].value}).filter(Boolean).join(" · ");
 if(focus){var h=steps[i].querySelector(".qh");h.focus();h.scrollIntoView({block:"nearest"})}}
 f.addEventListener("click",function(e){var b=e.target.closest(".qopt");if(b){f.elements[b.dataset.name].value=b.dataset.val;show(n+1,true);return}if(e.target.closest(".qback"))show(n-1,true)});
-show(0,false)})();
+show(0,false)});
 function setup(f){var st=f.nextElementSibling,sb=f.querySelector("button[type=submit]"),label=sb.textContent,t0=Date.now(),alt=f.dataset.alt||"";
 function say(m,err,nf){st.textContent=m;st.className="status on";st.setAttribute("role",err?"alert":"status");if(!nf)st.focus()}
 function check(i){var v=i.value.trim(),k=i.dataset.v,m="";

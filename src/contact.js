@@ -37,7 +37,7 @@ export default async function handler(req, res) {
   }
   if (!EMAIL_RE.test(fields.Email || "")) return fail(res, 400, "Invalid email");
   const text = Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n");
-  const subject = `Cascade Ventures: ${body.form}${fields.Need ? " (" + fields.Need.slice(0, 40) + ")" : ""} from ${(fields.Business || fields.Name || fields.Email).slice(0, 80)}`.replace(/[\r\n]/g, " ");
+  const subject = `Cascade Ventures: ${body.form}${fields.Need ? " (" + fields.Need.slice(0, 40) + ")" : fields.Location ? " (" + fields.Location.slice(0, 40) + ")" : ""} from ${(fields.Business || fields.Name || fields.Email).slice(0, 80)}`.replace(/[\r\n]/g, " ");
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
