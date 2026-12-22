@@ -5,79 +5,66 @@
 //   timeframe: delivery time, e.g. "N weeks from approval"            (null shows "Confirmed in your quote")
 //   recommended: true highlights one package.
 // PRICING (CAD). Edit here, then run: node scripts/build-pages.mjs
-// Websites are sized by page count; a trailing "+" means the final price depends on the project.
-// Delivery times start once the client has supplied content and approvals.
-export const PACKAGES = [
-  { name: "Quick Start", price: "$499", pages: "1 page", time: "About 5 business days", includes: [
-    "One mobile-first page with your services, contact details and a clear call to action",
-    "Contact form that emails you each enquiry",
-    "Basic on-page SEO: page title, description and headings",
-    "Analytics and Google Search Console set up",
-    "Live on your own domain, with help connecting it",
-    "1 round of revisions"] },
-  { name: "Starter", price: "$899", pages: "Up to 3 pages", time: "1 to 2 weeks", includes: [
-    "Up to 3 mobile-first pages, such as Home, Services and Contact",
-    "Contact form that emails you each enquiry",
-    "On-page SEO on every page, with local wording for your area",
-    "Analytics and Google Search Console set up",
-    "Live on your own domain, with help connecting it",
-    "2 rounds of revisions"] },
-  { name: "Professional", price: "$1,499", pages: "Up to 5 pages", time: "2 to 3 weeks", includes: [
-    "Up to 5 mobile-first pages",
-    "One advanced form, such as a quote request with job details",
-    "On-page SEO on every page, with local wording for your area",
-    "Google-friendly page structure and local business details",
-    "Analytics and Google Search Console set up",
-    "2 rounds of revisions"] },
-  { name: "Growth", price: "$2,299+", pages: "Up to 8 pages", time: "3 to 4 weeks", includes: [
-    "Up to 8 mobile-first pages",
-    "Online booking integration and one advanced form",
-    "Google Business Profile setup",
-    "Local SEO foundation",
-    "Analytics and Google Search Console set up",
-    "3 rounds of revisions"] },
-];
-// Monthly plans. Each plan builds on the one before it. A "small edit" is a change of about 30 minutes or less to an existing page. Unused edits do not roll over.
-export const CARE_PLANS = [
-  { name: "Essentials", price: "$39", response: "Replies within 3 business days", includes: [
-    "Website hosting and security certificate",
-    "Software and security updates",
-    "Uptime monitoring",
-    "Email support"] },
-  { name: "Website Care", price: "$79", response: "Replies within 2 business days", includes: [
-    "Everything in Essentials",
-    "Up to 2 small content edits a month",
-    "Monthly check that your forms and booking links work"] },
-  { name: "Care Plus", price: "$129", response: "Replies within 1 business day", includes: [
-    "Everything in Website Care",
-    "Up to 5 small content edits a month",
-    "Monthly summary of visitors and enquiries",
-    "Quarterly performance check"] },
-  { name: "Local Growth", price: "$349", response: "Replies within 1 business day", includes: [
-    "Everything in Care Plus",
-    "Google Business Profile upkeep, with 2 posts a month",
-    "Review-request set up and upkeep",
-    "Directory listing consistency checks",
-    "Monthly visibility report with 3 recommended next steps"] },
+// Main offer for Winnipeg HVAC companies: a setup fee plus a monthly service. Ad spend is paid by the client directly to Google.
+export const MAIN = {
+  name: "HVAC Lead System",
+  tagline: "More booked furnace and AC jobs from Google, for Winnipeg heating and cooling companies.",
+  setup: "$1,500",
+  monthly: "$1,497",
+  founding: { monthly: "$997", setup: "$500", spots: 5, terms: "Founding rate locked for 12 months while you stay a client, in exchange for a case study and testimonial you approve." },
+  launch: "About 3 to 4 weeks",
+  setupIncludes: [
+    "Google Local Services Ads profile set up for heating and cooling services, and submitted for Google’s checks",
+    "Google Business Profile clean-up: HVAC categories, services, service area across Winnipeg, photos and hours",
+    "A simple, high-converting landing website for your company, included: built to turn Google searches into calls, with click-to-call, a quote form, your reviews and service area",
+    "Local SEO foundation: page titles, Winnipeg wording, structured data and key directory listings",
+    "Review requesting set up: your direct review link, a message for your techs to send, and a tap-or-scan card design",
+    "Call and lead tracking from your ads and Google profile, so you can see where jobs come from (any call-tracking tool is billed to you directly)" ],
+  monthlyIncludes: [
+    "Local Services Ads managed: budget, service areas, lead quality, and disputing leads that are not your services",
+    "New-review alerts with a suggested reply, so you can respond personally (automatic replies to positive reviews available as an option)",
+    "Review requests sent to the customers you share with us after each job",
+    "Google Business Profile posts, timed for furnace and AC season",
+    "Landing website hosting, updates and small content changes as needed",
+    "A monthly report: calls, leads, booked jobs where you share them, reviews and what we change next" ],
+};
+// Standalone offers, sold on their own or added to the HVAC Lead System.
+export const OFFERS = [
+  { id: "intake", name: "Online booking and intake", href: "/services/automation", setup: "$750", monthly: "$199", tagline: "Let homeowners book a service call online, any time, with the job details you need up front.",
+    includes: ["A booking page on your website where customers pick a time from your real availability, 24/7", "Intake questions for each service: furnace or AC, the problem, the address, and the model and age of the unit", "Automatic email and text confirmations and reminders, to cut no-shows", "Links for customers to reschedule or cancel without calling", "Optional deposit or card on file at booking, through Stripe, Square or PayPal", "Bookings synced to your calendar, plus monthly upkeep of services, hours and questions"],
+    note: "The booking tool’s own subscription, including text reminders on the plans that offer them, is billed to you directly by the provider." },
+  { id: "website", name: "HVAC website", href: "/services/web-design", setup: "$997", monthly: null, tagline: "A professional website for your heating and cooling company, without the monthly service.",
+    includes: ["Up to 5 mobile-first pages, such as Home, Furnaces, Air conditioning, About and Contact", "Quote request form and click-to-call on every page", "On-page SEO with Winnipeg wording", "Analytics and Google Search Console set up", "2 rounds of revisions, launch in about 3 to 4 weeks"],
+    note: "Optional hosting and care: $99 a month for hosting, updates and small content changes." },
 ];
 export const ADDONS = [
-  { name: "Google Business Profile setup", price: "$199" },
-  { name: "Local SEO foundation", price: "$299" },
-  { name: "Additional website page", price: "$125" },
-  { name: "Booking integration", price: "$150" },
-  { name: "Advanced form", price: "$100" },
-  { name: "Landing page", price: "$199" },
+  { name: "Additional landing page (e.g. a second service or area)", price: "$299" },
+  { name: "Additional website page", price: "$150 each" },
+  { name: "Printed review cards", price: "Quoted" },
+  { name: "Logo and branding", price: "Quoted" },
 ];
-export const CARE = { name: "Optional monthly care", summary: "Ongoing website maintenance and support.", price: null, unit: "per month" };
-export const SERVICE_AREA = ["Winnipeg", "Steinbach", "Winkler", "Morden", "Altona", "Portage la Prairie", "Selkirk", "Niverville"];
+// [[OWNER: confirm towns. This list was proposed, not confirmed. It appears on /about, /service-areas and in structured data.]]
+export const SERVICE_AREA = ["Winnipeg", "West St. Paul", "East St. Paul", "Headingley", "Oak Bluff", "Ile des Chênes", "Lorette", "Stonewall", "Selkirk"];
 export const MONTHLY = {
-  billing: "Monthly care is billed monthly, in advance.",
-  cancellation: "Cancel any time with 30 days’ written notice. There is no long-term contract, and monthly care is never required to buy a website.",
+  billing: "Setup fees are billed before work begins. Monthly services are billed monthly, in advance, starting at launch.",
+  cancellation: "Cancel any monthly service with 30 days’ written notice. There is no long-term contract. Your Google Business Profile and Local Services Ads account are set up in your name, so you keep them if you leave. Your landing page can be handed over to you, or kept online with hosting and care at $99 a month.",
 };
 export const CUSTOM = ["Online stores", "Businesses with several locations", "Custom integrations or advanced features", "Large content migrations"];
 // example:true marks a concept layout. Real projects: { title, sector, summary, image:"/assets/x.webp", alt:"...", width, height }
 // Case studies (case:true) render as full case-study sections; others render as compact cards.
 export const PROJECTS = [
+  { case: true, demo: true, title: "Northgate Heating & Cooling", tagline: "A high-converting HVAC landing page built to turn a no-heat search into a phone call or booked service visit.",
+    concept: "A concept demonstration for a fictional Winnipeg heating and cooling company. Reviews, licence number, prices and other credentials are marked placeholders, and the booking form does not send anywhere.",
+    url: "https://northgatehvacdemo.vercel.app",
+    desktop: { src: "/assets/projects/northgate-desktop.webp", width: 1600, height: 716, alt: "Desktop view of the Northgate Heating & Cooling demo: headline Furnace out? Winnipeg heating repair, fast., orange Call now and white Book a service call buttons, three trust points and an illustration of a warm house in the snow" },
+    mobile: null,
+    flowTitle: "From Google search to booked visit", flowOrdered: true, flow: [
+      { t: "Search", d: "A homeowner with no heat finds the page from Google." },
+      { t: "Call or book", d: "Tap to call, or pick a service and a time online." },
+      { t: "Job details", d: "Furnace or AC, the problem and the unit's age, before the visit." },
+      { t: "Confirmed", d: "A time window is confirmed, with reminders in a real setup." } ],
+    built: ["One-page, mobile-first landing site for a heating and cooling company", "Call now and Book online buttons in the header, hero and a sticky mobile bar", "Six service cards that each open booking with that service selected", "Three-step booking with intake questions and a choice of times", "Maintenance plan, service-area list and seven FAQs", "Gas safety notice wherever emergencies are mentioned"],
+    features: ["No-heat emergency strip with a call button", "Upfront-pricing and how-a-visit-works steps", "Places marked for live Google reviews, licence and dealer badge", "Hidden from search engines so it never competes with real companies"] },
   { case: true, demo: true, title: "The Corner Barber", tagline: "A complete booking system for a barber shop: website, online booking, Instagram replies and automated scheduling.",
     concept: "A concept demonstration of how a local barber could turn website visitors and Instagram messages into booked appointments.",
     url: "https://thecornerbarberdemo-ri3xcni3g-cascade-ventures.vercel.app",
@@ -93,7 +80,7 @@ export const PROJECTS = [
   { case: true, demo: true, title: "Redwing Sales", tagline: "A recruiting site built around one goal: getting the right people to apply.",
     concept: "A concept demonstration of a seasonal sales-team recruiting site. Results, team profiles and figures on the demo are placeholders or labelled sample data.",
     url: "https://d2dsite.vercel.app",
-    desktop: { src: "/assets/projects/redwing-desktop.webp", alt: "Desktop view of the Redwing Sales demo site: large Redwing Sales headline, a Start your application button, a crane illustration and a sample results card", width: 1600, height: 770 },
+    desktop: { src: "/assets/projects/redwing-desktop.webp", alt: "Desktop view of the Redwing Sales demo recruiting site: large Redwing Sales headline with the line Rise early, stand tall, and finish strong, Start your application and See the numbers buttons, a red sun and crane illustration, and a sample results card labelled as test data", width: 1600, height: 773 },
     mobile: null,
     flowTitle: "The applicant journey", flowOrdered: true, flow: [
       { t: "Apply", d: "" }, { t: "Screening call", d: "" }, { t: "Interview", d: "" }, { t: "Training", d: "" }, { t: "Launch", d: "" } ],
@@ -102,6 +89,7 @@ export const PROJECTS = [
   { demo: true, title: "Reviews and marketing showcase", summary: "Google review cards plus email and SMS marketing, Google rankings and SEO services.", image: "/assets/projects/reviews-showcase.webp", alt: "A tap-to-review sign on a wooden counter reading We would appreciate your Google review, with a five-star row, the Google logo and an NFC symbol", width: 1000, height: 1000, pos: "center 60%" },
 ];
 // Add only real, permitted reviews: { quote, name, business }
+// [[OWNER: add real client testimonial(s), with permission]] Shape: { quote: "...", name: "First name or full name", business: "Business name" }
 export const REVIEWS = [];
 
 // Founder introduction for the About page. Leave null to hide the section (nothing placeholder is shown).
@@ -110,3 +98,40 @@ export const FOUNDER = null;
 
 // Optional: set a confirmed reply-time promise, e.g. "We aim to reply within 2 business days." Leave null until confirmed.
 export const RESPONSE_TIME = null;
+
+// BUSINESS DETAILS (NAP) used in structured data and the footer.
+// Phone and email were supplied by the owner. Address is not published.
+// [[OWNER: confirm NAP details. Add a street address only if you want it public (a home-based, service-area business can leave it out).]]
+export const BUSINESS = { name: "Cascade Ventures", phone: "204-384-8825", phoneIntl: "+1-204-384-8825", email: "cascadeventures.ca@gmail.com", address: null };
+
+// CLIENT WORK (real case studies). Renders a "Client work" section above the concept demos on /projects once an entry exists.
+// [[OWNER: add real client case studies, each approved by the client]]
+// Shape: { client: "Business name", sector: "Barber", problem: "...", built: ["...", "..."], result: "...",
+//          testimonial: { quote: "...", name: "...", role: "Owner" } or null, url: "https://..." or null,
+//          image: { src: "/assets/projects/x.webp", alt: "...", width: 1200, height: 750 } or null }
+export const CLIENT_WORK = [];
+
+// TOWN PAGES. One entry = one page at /service-areas/<slug>. Each must have content specific to that town, not a swapped name.
+// [[OWNER: confirm towns before adding more town pages]]
+export const TOWNS = [
+  { slug: "winnipeg", name: "Winnipeg",
+    title: "HVAC Marketing in Winnipeg, MB | Cascade Ventures",
+    desc: "Local Services Ads, Google profiles and reviews for Winnipeg heating and cooling companies competing with the big brands for furnace and AC calls.",
+    h1: "Google marketing for Winnipeg heating and cooling companies.",
+    lead: "Winnipeg is Manitoba’s capital and largest city, so when a furnace quits, a homeowner sees plenty of HVAC companies on Google. We help independent companies win those calls against the big brands.",
+    landscape: [
+      ["Winter makes it urgent", "When the heat goes out in a Winnipeg winter, people search and call fast, often from a phone, and often the first trusted name they see. Being at the top of Google in that moment matters more than anything else."],
+      ["Big brands dominate the reviews", "The largest Winnipeg HVAC companies have thousands of Google reviews. A smaller company with great work and fewer reviews can still lose the call, unless it keeps reviews coming steadily."],
+      ["People search by area of the city", "Homeowners often look for help close to where they live. A Google profile with an accurate service area across the city helps the right people find you."] ],
+    work: [
+      "Everything can be handled online and by phone, so your project does not need to wait on a meeting.",
+      "You get a written quote and a scoped plan before any work begins.",
+      "We start with a free visibility audit that shows how you appear for furnace and AC searches today." ],
+    figure: "<figure class=\"ill\"><img src=\"/assets/gbp-profile.webp\" width=\"1200\" height=\"900\" alt=\"Illustration: a complete Google Business Profile for a fictional Winnipeg HVAC company, with reviews, hours, service area and a recent post\" loading=\"lazy\" decoding=\"async\"><figcaption>Illustration with a fictional company.</figcaption></figure>",
+    meetNote: "<!--[[OWNER: say whether you meet Winnipeg clients in person, and where. Until confirmed, the page says only that work is handled online and by phone.]]-->",
+    focus: [["/services/local-services-ads", "Local Services Ads", "The top of Google for furnace and AC searches, paid per lead."], ["/services/review-cards", "Review management", "Steady, honest reviews to close the gap with the big brands."], ["/services/automation", "Online booking and intake", "Let homeowners book a service call at 10 pm instead of calling a competitor in the morning."]],
+    faqs: [
+      ["Do you only work with HVAC companies?", "Yes. Focusing on heating and cooling means we know the searches, the seasons and the questions homeowners ask."],
+      ["Can my Google profile show that I serve the whole city?", "Yes. If you go to customers rather than having them come to you, Google lets you set a service area and hide your street address. We set this up to match how you actually work."],
+      ["How do I know whether my company is hard to find?", "Request a <a href=\"/visibility-audit\">free visibility audit</a>. A person reviews how you show up for furnace and AC searches in Winnipeg and sends a written summary with three priorities."] ] },
+];
