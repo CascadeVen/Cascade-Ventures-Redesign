@@ -19,7 +19,8 @@ f.querySelectorAll(".qopt").forEach(function(b){b.setAttribute("aria-pressed",f.
 if(sum)sum.textContent=names.map(function(k){return f.elements[k].value}).filter(Boolean).join(" · ");
 if(focus){var h=steps[i].querySelector(".qh");h.focus();h.scrollIntoView({block:"nearest"})}}
 f.addEventListener("click",function(e){var b=e.target.closest(".qopt");if(b){f.elements[b.dataset.name].value=b.dataset.val;show(n+1,true);return}if(e.target.closest(".qback"))show(n-1,true)});
-show(0,false)});
+function pre(){var pf=f.elements["Package of interest"],v=pf&&pf.value?pf.value.toLowerCase().replace(/^the /,""):"";if(!v)return show(0,false);var m=[].slice.call(steps[0].querySelectorAll(".qopt")).filter(function(b){var d=b.dataset.val.toLowerCase().replace(/^the /,"");return d.indexOf(v)>-1||v.indexOf(d)>-1||v.split(" ").some(function(w){return w.length>5&&d.indexOf(w)>-1})})[0];if(m){f.elements[m.dataset.name].value=m.dataset.val;show(1,false)}else show(0,false)}
+pre();addEventListener("hashchange",pre)});
 function setup(f){var st=f.nextElementSibling,sb=f.querySelector("button[type=submit]"),label=sb.textContent,t0=Date.now(),alt=f.dataset.alt||"";
 function say(m,err,nf){st.textContent=m;st.className="status on";st.setAttribute("role",err?"alert":"status");if(!nf)st.focus()}
 function check(i){var v=i.value.trim(),k=i.dataset.v,m="";
